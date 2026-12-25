@@ -33,7 +33,7 @@ export class Listener {
   private timer = 0;
   private log = new ToneLog();
   private digits = '';
-  private t9 = new T9Reader();
+  private messageReader = new T9Reader();
   private turn = 0;
 
   constructor(private element: HTMLElement, private player: TonePlayer) {}
@@ -44,7 +44,7 @@ export class Listener {
       this.digits = '';
       this.element.querySelector('[data-dtmf-log]')!.replaceChildren();
       for (const name of ['digits', 'digit', 'tone', 'length', 't9']) this.write(name, '');
-      this.t9.forget();
+      this.messageReader.forget();
       this.write('t9state', 'NO T9 MESSAGE HEARD');
     });
   }
@@ -118,7 +118,7 @@ export class Listener {
       this.digits = (this.digits + heard.name).slice(-48);
       this.write('digit', heard.name);
       this.write('digits', this.digits);
-      const message = this.t9.take(heard.name);
+      const message = this.messageReader.take(heard.name);
       if (message) { this.write('t9', message.text); this.write('t9state', message.whole ? 'T9 MESSAGE' : 'T9 ENCODED · RECEIVING'); }
       return;
     }
