@@ -10,6 +10,9 @@ The telephone tone generator of the [XTM](https://xtm.wbsps.ca/#dtmf), in its TO
 | DECODER | The DTMF digits that are heard, as a string |
 | TONE DETECTOR | The name and length of each tone heard: DTMF, call progress (BUSY or REORDER by the burst), MF R1, 2600 Hz |
 
+The digit keys carry the telephone letters. **DIAL** plays the whole number in the field (100 ms a key, 100 ms gaps,
+a comma waits 2 s); push it again to stop.
+
 A dial pad key sounds while it is held (at least 100 ms), also from the computer's keys. The others stay on until
 pushed again. Sound goes to the picked output of this computer; if that output is gone, nothing plays elsewhere.
 

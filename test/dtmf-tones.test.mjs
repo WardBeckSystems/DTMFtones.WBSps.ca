@@ -34,6 +34,9 @@ const busy = renderTone(PROGRESS_TONES.find((tone) => tone.key === 'busy'), SAMP
 assert.equal(busy.length, SAMPLE_RATE);
 assert.ok(busy.subarray(SAMPLE_RATE / 2).every((sample) => sample === 0), 'busy rests for half a second');
 assert.equal(TRUNK_TONES.length, 13);
+const { dialKeys, KEY_LETTERS } = await import('../web/dtmf-tones.ts');
+assert.deepEqual(dialKeys('1 (800) 555-12, *a#x'), ['1', '8', '0', '0', '5', '5', '5', '1', '2', ',', '*', 'A', '#']);
+assert.equal(KEY_LETTERS[7], 'PQRS');
 console.log('dtmf-tones: all pass');
 
 // The detector: each tone is heard as itself, also off frequency and in noise; noise alone is nothing.

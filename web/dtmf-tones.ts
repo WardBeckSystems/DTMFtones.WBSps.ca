@@ -18,6 +18,14 @@ export const KEYPAD_ROWS = [['1', '2', '3', 'A'], ['4', '5', '6', 'B'], ['7', '8
 /** The AUTOVON (Automatic Voice Network) precedence of the lettered keys: flash override, flash, immediate, priority. */
 const PRECEDENCE: Record<string, string> = { A: 'FO', B: 'F', C: 'I', D: 'P' };
 
+/** The letters that a telephone prints under its digits. */
+export const KEY_LETTERS: Record<string, string> = { 2: 'ABC', 3: 'DEF', 4: 'GHI', 5: 'JKL', 6: 'MNO', 7: 'PQRS', 8: 'TUV', 9: 'WXYZ', 0: 'OPER' };
+
+/** A pause in a number to dial. */
+export const PAUSE = ',';
+/** Gives the keys and pauses of a number to dial, in order: spaces, hyphens, brackets and other signs are left out. */
+export const dialKeys = (number: string): string[] => [...number.toUpperCase()].filter((sign) => sign === PAUSE || /^[0-9A-D*#]$/.test(sign));
+
 /** A steady part: one second, so that a whole number of hertz loops without a click. */
 const steady = (...frequencies: number[]): Segment[] => [{ seconds: 1, frequencies }];
 /** A part that sounds, then rests. */
