@@ -84,6 +84,12 @@ export function detect(samples: Float32Array, sampleRate: number): Signature | n
 export interface Heard { kind: Signature['kind']; name: string; started: number; seconds: number }
 
 /**
+ * Gives the commas that a silence between two keys stands for: one for each pause of two seconds that the dialer makes.
+ * A silence under 1.2 seconds is no pause; a very long one counts as three.
+ */
+export const pausesIn = (silenceSeconds: number): number => (silenceSeconds < 1.2 ? 0 : Math.max(1, Math.min(3, Math.round(silenceSeconds / 2))));
+
+/**
  * Makes one entry of each burst out of what detect() says many times a second: a tone counts after two hearings, and it
  * ends after two hearings without it.
  */

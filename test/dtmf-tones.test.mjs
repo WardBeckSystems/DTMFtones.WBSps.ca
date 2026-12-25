@@ -79,3 +79,7 @@ assert.equal(reader.take('5'), null, 'a key outside a message');
 const heard = [T9_START, ...encodeT9('HI'), T9_END].map((key) => reader.take(key));
 assert.deepEqual(heard.at(-1), { text: 'HI', whole: true });
 console.log('t9: all pass');
+
+const { pausesIn } = await import('../web/tone-detector.ts');
+assert.deepEqual([0.1, 1, 2.1, 4.1, 60].map(pausesIn), [0, 0, 1, 2, 3]);
+console.log('pauses: all pass');

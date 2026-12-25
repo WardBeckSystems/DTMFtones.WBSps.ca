@@ -3,7 +3,7 @@
  * The DTMF decoder and the telephone tone detector beside the generator: they listen to the generator itself or to an
  * input of this computer, only while the view is on screen.
  */
-import { detect, ToneLog, type Heard } from './tone-detector';
+import { detect, pausesIn, ToneLog, type Heard } from './tone-detector';
 import type { TonePlayer } from './tone-player';
 import { T9Reader } from './t9';
 
@@ -33,6 +33,8 @@ export class Listener {
   private timer = 0;
   private log = new ToneLog();
   private digits = '';
+  /** When the last key ended (seconds); null before the first. */
+  private keyEnded: number | null = null;
   private messageReader = new T9Reader();
   private turn = 0;
 
@@ -42,6 +44,7 @@ export class Listener {
     this.element.querySelector<HTMLSelectElement>('[data-dtmf-source]')!.addEventListener('change', (event) => void this.listen((event.target as HTMLSelectElement).value));
     this.element.querySelector('[data-dtmf-forget]')!.addEventListener('click', () => {
       this.digits = '';
+      this.keyEnded = null;
       this.element.querySelector('[data-dtmf-log]')!.replaceChildren();
       for (const name of ['digits', 'digit', 'tone', 'length', 't9']) this.write(name, '');
       this.messageReader.forget();
@@ -71,6 +74,7 @@ export class Listener {
     if (this.node && this.analyser) { try { this.node.disconnect(this.analyser); } catch { /* not connected */ } }
     this.input = this.node = this.analyser = null;
     this.log = new ToneLog();
+    this.keyEnded = null;
     this.source = OFF;
     this.element.querySelector<HTMLSelectElement>('[data-dtmf-source]')!.value = OFF;
     this.write('listening', 'OFF');
@@ -115,7 +119,9 @@ export class Listener {
     if (change === 'started') {
       this.write('tone', heard.name);
       if (heard.kind !== 'digit') return;
-      this.digits = (this.digits + heard.name).slice(-48);
+      const commas = this.keyEnded === null ? 0 : pausesIn(heard.started - this.keyEnded);
+      this.keyEnded = null;
+      this.digits = (this.digits + ','.repeat(commas) + heard.name).slice(-48);
       this.write('digit', heard.name);
       this.write('digits', this.digits);
       const message = this.messageReader.take(heard.name);
@@ -124,6 +130,7 @@ export class Listener {
     }
     this.write('digit', '');
     this.write('tone', '');
+    if (heard.kind === 'digit') this.keyEnded = heard.started + heard.seconds;
     const list = this.element.querySelector('[data-dtmf-log]')!, row = document.createElement('li');
     row.textContent = `${heard.kind === 'digit' ? 'DTMF ' : ''}${heard.name} · ${heard.seconds.toFixed(2)} s`;
     list.prepend(row);
