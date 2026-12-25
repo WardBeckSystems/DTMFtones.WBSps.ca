@@ -104,7 +104,7 @@ export class DtmfView {
       this.player.output = (event.target as HTMLSelectElement).value;
     });
     navigator.mediaDevices?.addEventListener('devicechange', () => void this.listOutputs());
-    onShown(element, (shown) => { if (shown) { void this.listOutputs(); void this.listener.listInputs(); } else { this.quiet(); this.listener.stop(); } });
+    onShown(element, (shown) => { if (shown) { void this.listOutputs(); void this.listener.listInputs(); this.listener.listenToComputer(); } else { this.quiet(); this.listener.stop(); } });
   }
 
   /** The outputs that the browser lists (it names them only after it was allowed to use a microphone). */

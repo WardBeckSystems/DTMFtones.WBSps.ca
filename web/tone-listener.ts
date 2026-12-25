@@ -66,6 +66,9 @@ export class Listener {
     select.value = this.source;
   }
 
+  /** The source each time the view comes on screen: the input of this computer (user, 2026-12-25). */
+  listenToComputer(): void { void this.listen(COMPUTER); }
+
   /** Stops listening and lets go of the input. */
   stop(): void {
     this.turn++;
@@ -88,7 +91,9 @@ export class Listener {
     this.source = source;
     this.element.querySelector<HTMLSelectElement>('[data-dtmf-source]')!.value = source;
     try {
-      await audioContext.resume();
+      /* Not awaited: after a reload the browser holds audio back until the first press, and the input must open now. */
+      void audioContext.resume();
+      window.addEventListener('pointerdown', () => void audioContext.resume(), { once: true });
       if (source === GENERATOR) this.node = this.player.monitor();
       else {
         const input = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: source === COMPUTER ? undefined : { exact: source },
