@@ -50,12 +50,12 @@ export class TonePlayer {
     return true;
   }
 
-  stop(): void {
+  stop(shortestSeconds = SHORTEST_SECONDS): void {
     this.turn++;
     const sounding = this.sounding, audioContext = this.audioContext;
     if (!sounding || !audioContext) return;
     this.sounding = null;
-    const end = Math.max(audioContext.currentTime, sounding.started + SHORTEST_SECONDS);
+    const end = Math.max(audioContext.currentTime, sounding.started + shortestSeconds);
     sounding.gain.gain.setValueAtTime(sounding.gain.gain.value || 10 ** (this.levelDecibels / 20), end);
     sounding.gain.gain.linearRampToValueAtTime(0, end + 0.004);
     sounding.source.stop(end + 0.01);

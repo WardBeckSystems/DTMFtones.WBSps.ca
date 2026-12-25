@@ -35,7 +35,7 @@
 .dtmf-screen input { width: 100%; box-sizing: border-box; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; padding: 0; outline: 0; }
 .dtmf-screen input::placeholder { color: #5a2320; }
 .dtmf-screen:focus-within { box-shadow: 0 0 0 1px #c9534a; }
-.dtmf-actions { display: flex; gap: 8px; }
-.dtmf-actions button { flex: 1; padding: 12px 6px; font-size: 13px; }
+.dtmf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dtmf-actions button { padding: 10px 6px; font-size: 13px; }
 .dtmf-dial { background: linear-gradient(#3fd37a, #1d8f4c); color: #06210f; }
 .dtmf-dial[aria-pressed='true'] { background: linear-gradient(#ff6a5c, #c22a1f); color: #fff; }

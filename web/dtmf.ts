@@ -12,6 +12,9 @@ import { dialKeys, KEY_LETTERS, KEYPAD_ROWS, KEYPAD_TONES, PAUSE, PROGRESS_TONES
 import { TonePlayer } from './tone-player';
 import { Listener, listenerHtml } from './tone-listener';
 
+/** A tone and the gap after it, in thousandths of a second, for each dialling speed: 5 and 10 keys a second. */
+const TONE_MILLISECONDS = { slow: 100, fast: 50 };
+type Speed = keyof typeof TONE_MILLISECONDS;
 const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES };
 const top = (model: string, does: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div><div class="wbs-mod-does">${does}</div>`;
 const keys = (group: string, tones: Tone[]) => tones.map((tone) => {
@@ -35,7 +38,7 @@ export class DtmfView {
       <section class="wbs-mod dtmf-pad" data-rack-units="2" style="--rack-units:2">${top('DTMF', 'DIAL PAD')}
         <div class="dtmf-screen"><input type="text" maxlength="40" data-dtmf-number placeholder="NUMBER" spellcheck="false" autocomplete="off" aria-label="Number to dial: 0-9, *, #, A-D; a comma pauses"><span data-dtmf-said role="status">PUSH A KEY</span></div>
         <div class="dtmf-grid">${keys('pad', KEYPAD_ROWS.flat().map((key) => KEYPAD_TONES.find((tone) => tone.key === key)!))}</div>
-        <div class="dtmf-actions"><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-dial aria-pressed="false">DIAL</button><button type="button" class="dtmf-clear" data-dtmf-clear>CLEAR</button></div>
+        <div class="dtmf-actions"><button type="button" class="dtmf-clear" data-dtmf-pause title="Add a pause of two seconds">, PAUSE</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-dial="slow" aria-pressed="false" title="Five keys a second">DIAL SLOW</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-dial="fast" aria-pressed="false" title="Ten keys a second">DIAL FAST</button><button type="button" class="dtmf-clear" data-dtmf-clear>CLEAR</button></div>
         <label class="dtmf-row">LEVEL <input type="range" min="-40" max="0" step="1" value="${this.player.levelDecibels}" data-dtmf-level><output>${this.player.levelDecibels} dBFS</output></label>
         <label class="dtmf-row">OUTPUT <select data-dtmf-output ${this.player.canPickOutput ? '' : 'disabled'}><option value="">COMPUTER OUTPUT</option></select></label>
       </section><i class="wbs-spacer" aria-hidden="true"></i>
@@ -57,16 +60,19 @@ export class DtmfView {
     element.addEventListener('click', (event) => {
       const target = event.target as HTMLElement, key = target.closest<HTMLElement>('[data-dtmf]');
       if (target.closest('[data-dtmf-clear]')) { this.quiet(); this.number.value = ''; this.show('PUSH A KEY'); return; }
-      if (target.closest('[data-dtmf-dial]')) { if (target.closest('[aria-pressed="true"]')) this.quiet(); else void this.dial(); return; }
+      if (target.closest('[data-dtmf-pause]')) { this.add(PAUSE); return; }
+      const dialKey = target.closest<HTMLElement>('[data-dtmf-dial]');
+      if (dialKey) { if (dialKey.getAttribute('aria-pressed') === 'true') this.quiet(); else void this.dial(dialKey.dataset.dtmfDial as Speed); return; }
       if (!key || key.dataset.dtmf!.startsWith('pad:')) return;
       if (key.getAttribute('aria-pressed') === 'true') this.quiet();
       else this.sound(key);
     });
-    this.number.addEventListener('keydown', (event) => { if (event.key === 'Enter') void this.dial(); });
+    this.number.addEventListener('keydown', (event) => { if (event.key === 'Enter') void this.dial('slow'); });
     // The computer's keys are the dial pad while this view is on screen.
     window.addEventListener('keydown', (event) => {
       if (!element.offsetParent || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
       if ((event.target as HTMLElement).closest?.('input, select, textarea, [contenteditable]')) return;
+      if (event.key === PAUSE) { event.preventDefault(); this.add(PAUSE); return; }
       const key = element.querySelector<HTMLElement>(`[data-dtmf="pad:${CSS.escape(event.key.toUpperCase())}"]`);
       if (!key) return;
       event.preventDefault();
@@ -103,19 +109,23 @@ export class DtmfView {
   private press(key: HTMLElement): void {
     this.held = key;
     this.dialling++;
-    this.number.value = (this.number.value + key.dataset.dtmf!.slice(4)).slice(-40);
+    this.add(key.dataset.dtmf!.slice(4));
     this.sound(key);
   }
 
+  /** Puts a key or a pause on the end of the number. */
+  private add(sign: string): void { this.number.value = (this.number.value + sign).slice(-40); }
+
   private get number(): HTMLInputElement { return this.element.querySelector<HTMLInputElement>('[data-dtmf-number]')!; }
 
-  /** Plays the number: each key 100 thousandths of a second and as long a gap; a comma waits two seconds. */
-  private async dial(): Promise<void> {
+  /** Plays the number at the speed of the key pushed: each tone and as long a gap; a comma waits two seconds. */
+  private async dial(speed: Speed): Promise<void> {
+    const milliseconds = TONE_MILLISECONDS[speed];
     const keys = dialKeys(this.number.value);
     if (!keys.length) { this.show('NO NUMBER'); return; }
     this.quiet();
-    const run = ++this.dialling, button = this.element.querySelector('[data-dtmf-dial]')!;
-    const wait = (milliseconds: number) => new Promise((done) => window.setTimeout(done, milliseconds));
+    const run = ++this.dialling, button = this.element.querySelector(`[data-dtmf-dial="${speed}"]`)!;
+    const wait = (duration: number) => new Promise((done) => window.setTimeout(done, duration));
     button.setAttribute('aria-pressed', 'true');
     for (const sign of keys) {
       if (run !== this.dialling) return;
@@ -124,11 +134,11 @@ export class DtmfView {
       this.light(key);
       this.show(`DIALING ${key.title}`);
       if (!(await this.player.play(KEYPAD_TONES.find((tone) => tone.key === sign)!))) { this.show('OUTPUT GONE'); break; }
-      await wait(100);
+      await wait(milliseconds);
       if (run !== this.dialling) return;
-      this.player.stop();
+      this.player.stop(milliseconds / 1000);
       this.light(null);
-      await wait(100);
+      await wait(milliseconds);
     }
     if (run === this.dialling) { button.setAttribute('aria-pressed', 'false'); this.show('DIALED'); }
   }
@@ -148,7 +158,7 @@ export class DtmfView {
 
   private quiet(): void {
     this.dialling++;
-    this.element.querySelector('[data-dtmf-dial]')!.setAttribute('aria-pressed', 'false');
+    this.element.querySelectorAll('[data-dtmf-dial]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
     this.player.stop();
     this.light(null);
   }

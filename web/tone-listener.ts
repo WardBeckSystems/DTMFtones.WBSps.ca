@@ -97,7 +97,7 @@ export class Listener {
     this.timer = window.setInterval(() => {
       this.analyser!.getFloatTimeDomainData(samples);
       this.hear(this.log.take(detect(samples, audioContext.sampleRate), audioContext.currentTime));
-    }, 20);
+    }, 10); // often enough to hear a fast dialled tone of 50 thousandths two times
   }
 
   private hear(event: { change: 'started' | 'ended'; heard: Heard } | null): void {
