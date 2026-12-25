@@ -5,6 +5,7 @@
  */
 import { detect, ToneLog, type Heard } from './tone-detector';
 import type { TonePlayer } from './tone-player';
+import { T9Reader } from './t9';
 
 /** The sources of the SOURCE pick that are not one device. */
 const OFF = 'off', GENERATOR = 'generator', COMPUTER = 'computer';
@@ -19,6 +20,9 @@ export const listenerHtml = (top: (model: string, does: string) => string) => `
   <section class="wbs-mod dtmf-detector">${top('DTMF', 'TONE DETECTOR')}
     <div class="dtmf-screen" role="status"><b data-dtmf-tone></b><span data-dtmf-length></span></div>
     <ol class="dtmf-log" data-dtmf-log aria-label="Tones heard, newest first"></ol>
+  </section><i class="wbs-spacer" aria-hidden="true"></i>
+  <section class="wbs-mod dtmf-t9">${top('DTMF', 'T9 DETECTION')}
+    <div class="dtmf-screen dtmf-text" role="status"><b data-dtmf-t9></b><span data-dtmf-t9state>NO T9 MESSAGE HEARD</span></div>
   </section>`;
 
 export class Listener {
@@ -29,6 +33,7 @@ export class Listener {
   private timer = 0;
   private log = new ToneLog();
   private digits = '';
+  private t9 = new T9Reader();
   private turn = 0;
 
   constructor(private element: HTMLElement, private player: TonePlayer) {}
@@ -38,7 +43,9 @@ export class Listener {
     this.element.querySelector('[data-dtmf-forget]')!.addEventListener('click', () => {
       this.digits = '';
       this.element.querySelector('[data-dtmf-log]')!.replaceChildren();
-      for (const name of ['digits', 'digit', 'tone', 'length']) this.write(name, '');
+      for (const name of ['digits', 'digit', 'tone', 'length', 't9']) this.write(name, '');
+      this.t9.forget();
+      this.write('t9state', 'NO T9 MESSAGE HEARD');
     });
   }
 
@@ -111,6 +118,8 @@ export class Listener {
       this.digits = (this.digits + heard.name).slice(-48);
       this.write('digit', heard.name);
       this.write('digits', this.digits);
+      const message = this.t9.take(heard.name);
+      if (message) { this.write('t9', message.text); this.write('t9state', message.whole ? 'T9 MESSAGE' : 'T9 ENCODED · RECEIVING'); }
       return;
     }
     this.write('digit', '');

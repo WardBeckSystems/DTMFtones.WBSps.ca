@@ -8,19 +8,20 @@
  * Used by: the XTM's (Ward-Beck XTM console) TONES views (#dtmf).
  */
 import { onShown } from '../../src/modules/visible-loop';
-import { dialKeys, KEY_LETTERS, KEYPAD_ROWS, KEYPAD_TONES, PAUSE, PROGRESS_TONES, TRUNK_TONES, type Tone } from './dtmf-tones';
+import { dialKeys, KEY_LETTERS, KEYPAD_ROWS, KEYPAD_TONES, PAUSE, PROGRESS_TONES, TRUNK_TONES, COUNTRIES, WORLD_TONES, type Tone } from './dtmf-tones';
 import { TonePlayer } from './tone-player';
 import { Listener, listenerHtml } from './tone-listener';
+import { encodeT9, T9_END, T9_START } from './t9';
 
 /** A tone and the gap after it, in thousandths of a second, for each dialling speed: 5 and 10 keys a second. */
 const TONE_MILLISECONDS = { slow: 100, fast: 50 };
 type Speed = keyof typeof TONE_MILLISECONDS;
-const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES };
+const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES, world: WORLD_TONES };
 const top = (model: string, does: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div><div class="wbs-mod-does">${does}</div>`;
 const keys = (group: string, tones: Tone[]) => tones.map((tone) => {
   const frequencies = tone.segments.flatMap((segment) => segment.frequencies).join(' + ');
-  const face = group === 'progress' ? tone.label : tone.key;
-  const small = group === 'progress' ? '' : (group === 'pad' && KEY_LETTERS[tone.key]) || tone.label;
+  const face = group === 'progress' || group === 'world' ? tone.label : tone.key;
+  const small = group === 'progress' || group === 'world' ? '' : (group === 'pad' && KEY_LETTERS[tone.key]) || tone.label;
   return `<button type="button" class="dtmf-key" data-dtmf="${group}:${tone.key}" aria-pressed="false" title="${frequencies} Hz"><b>${face}</b>${small ? `<small>${small}</small>` : ''}</button>`;
 }).join('');
 
@@ -42,8 +43,15 @@ export class DtmfView {
         <label class="dtmf-row">LEVEL <input type="range" min="-40" max="0" step="1" value="${this.player.levelDecibels}" data-dtmf-level><output>${this.player.levelDecibels} dBFS</output></label>
         <label class="dtmf-row">OUTPUT <select data-dtmf-output ${this.player.canPickOutput ? '' : 'disabled'}><option value="">COMPUTER OUTPUT</option></select></label>
       </section><i class="wbs-spacer" aria-hidden="true"></i>
-      <section class="wbs-mod dtmf-progress">${top('DTMF', 'CALL PROGRESS')}<div class="dtmf-list">${keys('progress', PROGRESS_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
-      <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>${listenerHtml(top)}
+      <section class="wbs-mod dtmf-progress">${top('DTMF', 'NORTH AMERICA')}<div class="dtmf-list">${keys('progress', PROGRESS_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
+      <section class="wbs-mod dtmf-world" data-rack-units="2" style="--rack-units:2">${top('DTMF', 'INTERNATIONAL')}${COUNTRIES.map((each) =>
+        `<div class="dtmf-country"><span title="${each.name}">${each.code}</span>${keys('world', each.tones)}</div>`).join('')}</section><i class="wbs-spacer" aria-hidden="true"></i>
+      <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
+      <section class="wbs-mod dtmf-message">${top('DTMF', 'T9 MESSAGE')}
+        <div class="dtmf-screen"><textarea maxlength="160" rows="5" data-dtmf-message placeholder="TEXT" spellcheck="false" aria-label="Text message: letters, digits and . , ? ! ' -"></textarea></div>
+        <div class="dtmf-screen dtmf-digits" data-dtmf-encoded aria-label="The keys that will be sent"></div>
+        <div class="dtmf-actions"><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-send="slow" aria-pressed="false">SEND SLOW</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-send="fast" aria-pressed="false">SEND FAST</button></div>
+      </section><i class="wbs-spacer" aria-hidden="true"></i>${listenerHtml(top)}
     </div>`;
     this.bind();
     this.listener = new Listener(this.element, this.player);
@@ -63,10 +71,14 @@ export class DtmfView {
       if (target.closest('[data-dtmf-pause]')) { this.add(PAUSE); return; }
       const dialKey = target.closest<HTMLElement>('[data-dtmf-dial]');
       if (dialKey) { if (dialKey.getAttribute('aria-pressed') === 'true') this.quiet(); else void this.dial(dialKey.dataset.dtmfDial as Speed); return; }
+      const sendKey = target.closest<HTMLElement>('[data-dtmf-send]');
+      if (sendKey) { if (sendKey.getAttribute('aria-pressed') === 'true') this.quiet(); else void this.send(sendKey); return; }
       if (!key || key.dataset.dtmf!.startsWith('pad:')) return;
       if (key.getAttribute('aria-pressed') === 'true') this.quiet();
       else this.sound(key);
     });
+    const message = element.querySelector<HTMLTextAreaElement>('[data-dtmf-message]')!;
+    message.addEventListener('input', () => { element.querySelector('[data-dtmf-encoded]')!.textContent = encodeT9(message.value); });
     this.number.addEventListener('keydown', (event) => { if (event.key === 'Enter') void this.dial('slow'); });
     // The computer's keys are the dial pad while this view is on screen.
     window.addEventListener('keydown', (event) => {
@@ -118,13 +130,25 @@ export class DtmfView {
 
   private get number(): HTMLInputElement { return this.element.querySelector<HTMLInputElement>('[data-dtmf-number]')!; }
 
-  /** Plays the number at the speed of the key pushed: each tone and as long a gap; a comma waits two seconds. */
+  /** Plays the number of the dial pad. */
   private async dial(speed: Speed): Promise<void> {
-    const milliseconds = TONE_MILLISECONDS[speed];
     const keys = dialKeys(this.number.value);
     if (!keys.length) { this.show('NO NUMBER'); return; }
+    await this.playKeys(keys, speed, this.element.querySelector(`[data-dtmf-dial="${speed}"]`)!);
+  }
+
+  /** Sends the text message: its keys between the two marks of a message. */
+  private async send(button: HTMLElement): Promise<void> {
+    const keys = encodeT9(this.element.querySelector<HTMLTextAreaElement>('[data-dtmf-message]')!.value);
+    if (!keys) { this.show('NO MESSAGE'); return; }
+    await this.playKeys([T9_START, ...keys, T9_END], button.dataset.dtmfSend as Speed, button);
+  }
+
+  /** Plays keys at a speed: each tone and as long a gap; a comma waits two seconds. */
+  private async playKeys(keys: string[], speed: Speed, button: Element): Promise<void> {
+    const milliseconds = TONE_MILLISECONDS[speed];
     this.quiet();
-    const run = ++this.dialling, button = this.element.querySelector(`[data-dtmf-dial="${speed}"]`)!;
+    const run = ++this.dialling;
     const wait = (duration: number) => new Promise((done) => window.setTimeout(done, duration));
     button.setAttribute('aria-pressed', 'true');
     for (const sign of keys) {
@@ -158,7 +182,7 @@ export class DtmfView {
 
   private quiet(): void {
     this.dialling++;
-    this.element.querySelectorAll('[data-dtmf-dial]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    this.element.querySelectorAll('[data-dtmf-dial], [data-dtmf-send]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
     this.player.stop();
     this.light(null);
   }

@@ -34,6 +34,12 @@ const busy = renderTone(PROGRESS_TONES.find((tone) => tone.key === 'busy'), SAMP
 assert.equal(busy.length, SAMPLE_RATE);
 assert.ok(busy.subarray(SAMPLE_RATE / 2).every((sample) => sample === 0), 'busy rests for half a second');
 assert.equal(TRUNK_TONES.length, 13);
+const { WORLD_TONES } = await import('../web/dtmf-tones.ts');
+assert.equal(WORLD_TONES.length, 36);
+for (const tone of WORLD_TONES) {
+  const samples = renderTone(tone, SAMPLE_RATE);
+  assert.ok(samples.every((sample) => Math.abs(sample) <= 1) && samples.some((sample) => Math.abs(sample) > 0.5), `${tone.key} sounds within full scale`);
+}
 const { dialKeys, KEY_LETTERS } = await import('../web/dtmf-tones.ts');
 assert.deepEqual(dialKeys('1 (800) 555-12, *a#x'), ['1', '8', '0', '0', '5', '5', '5', '1', '2', ',', '*', 'A', '#']);
 assert.equal(KEY_LETTERS[7], 'PQRS');
@@ -63,3 +69,13 @@ const log = new ToneLog(), busySignature = SIGNATURES.find((signature) => signat
 }, 0);
 assert.deepEqual(ended, ['BUSY', 'REORDER']);
 console.log('tone-detector: all pass');
+
+// The T9 message: the user's examples, then there and back.
+const { encodeT9, decodeT9, T9Reader, T9_START, T9_END } = await import('../web/t9.ts');
+assert.deepEqual(['A', 'B', 'Ba'].map(encodeT9), ['2', '22', '2202']);
+for (const text of ['HELLO WORLD', 'CAB 2 0 100', "IT'S 7:00?".replace(':', '.'), 'AA  BB', '00 11 22']) assert.equal(decodeT9(encodeT9(text)), text);
+const reader = new T9Reader();
+assert.equal(reader.take('5'), null, 'a key outside a message');
+const heard = [T9_START, ...encodeT9('HI'), T9_END].map((key) => reader.take(key));
+assert.deepEqual(heard.at(-1), { text: 'HI', whole: true });
+console.log('t9: all pass');

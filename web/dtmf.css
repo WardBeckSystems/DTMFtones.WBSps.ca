@@ -39,3 +39,11 @@
 .dtmf-actions button { padding: 3px 6px; font-size: 12px; }
 .dtmf-dial { background: linear-gradient(#3fd37a, #1d8f4c); color: #06210f; }
 .dtmf-dial[aria-pressed='true'] { background: linear-gradient(#ff6a5c, #c22a1f); color: #fff; }
+.dtmf-message, .dtmf-t9 { width: 260px; }
+.dtmf-screen textarea { width: 100%; box-sizing: border-box; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; padding: 0; outline: 0; resize: none; }
+.dtmf-screen textarea::placeholder { color: #5a2320; }
+.dtmf-text { min-height: 200px; }
+.dtmf-text b { white-space: pre-wrap; word-break: break-word; }
+.dtmf-country { display: grid; grid-template-columns: 26px repeat(4, 1fr); gap: 6px; align-items: center; font: 700 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; }
+.dtmf-country .dtmf-key { min-height: 38px; }
+.dtmf-country .dtmf-key b { font-size: 10px; letter-spacing: 1px; }

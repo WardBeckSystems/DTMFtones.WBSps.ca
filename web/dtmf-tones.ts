@@ -6,7 +6,7 @@
  */
 
 /** One part of a tone: these frequencies (hertz) together for this long (seconds). No frequency: silence. */
-export interface Segment { seconds: number; frequencies: number[] }
+export interface Segment { seconds: number; frequencies: number[]; modulation?: number }
 /** A tone: its key, the words under the key, and the parts that repeat while it sounds. */
 export interface Tone { key: string; label: string; segments: Segment[] }
 
@@ -47,6 +47,32 @@ export const PROGRESS_TONES: Tone[] = [
     { seconds: 0.38, frequencies: [1776.7] }, { seconds: 2, frequencies: [] }] },
 ];
 
+/** The call progress tones of one country: dial, ringing, busy and congestion (all lines in use). */
+export interface Country { code: string; name: string; tones: Tone[] }
+
+/** A tone that sounds and rests in turn: each pair is on and off, in thousandths of a second; no pair is a steady tone. */
+const beat = (frequencies: number[], pairs: number[] = [], modulation?: number): Segment[] =>
+  pairs.length
+    ? pairs.map((milliseconds, position) => ({ seconds: milliseconds / 1000, frequencies: position % 2 ? [] : frequencies, modulation }))
+    : [{ seconds: 1, frequencies, modulation }];
+/** Gives one country's four keys. */
+const country = (code: string, name: string, dial: Segment[], ring: Segment[], busy: Segment[], congestion: Segment[]): Country => ({ code, name,
+  tones: ([['DIAL', dial], ['RING', ring], ['BUSY', busy], ['CONG', congestion]] as [string, Segment[]][]).map(([label, segments]) => ({ key: `${code}-${label}`, label, segments })) });
+
+/** Outside North America. The values are those of the sample tone file of Asterisk (indications.conf.sample). */
+export const COUNTRIES: Country[] = [
+  country('UK', 'UNITED KINGDOM', beat([350, 440]), beat([400, 450], [400, 200, 400, 2000]), beat([400], [375, 375]), beat([400], [400, 350, 225, 525])),
+  country('FR', 'FRANCE', beat([440]), beat([440], [1500, 3500]), beat([440], [500, 500]), beat([440], [250, 250])),
+  country('DE', 'GERMANY', beat([425]), beat([425], [1000, 4000]), beat([425], [480, 480]), beat([425], [240, 240])),
+  country('IT', 'ITALY', beat([425], [200, 200, 600, 1000]), beat([425], [1000, 4000]), beat([425], [500, 500]), beat([425], [200, 200])),
+  country('BR', 'BRAZIL', beat([425]), beat([425], [1000, 4000]), beat([425], [250, 250]), beat([425], [250, 250, 750, 250])),
+  country('JP', 'JAPAN', beat([400]), beat([400], [1000, 2000], 15), beat([400], [500, 500]), beat([400], [500, 500])),
+  country('CN', 'CHINA', beat([450]), beat([450], [1000, 4000]), beat([450], [350, 350]), beat([450], [700, 700])),
+  country('IN', 'INDIA', beat([400], [], 25), beat([400], [400, 200, 400, 2000], 25), beat([400], [750, 750]), beat([400], [250, 250])),
+  country('AU', 'AUSTRALIA', beat([413, 438]), beat([413, 438], [400, 200, 400, 2000]), beat([425], [375, 375]), beat([425], [375, 375, 375, 375])),
+];
+export const WORLD_TONES: Tone[] = COUNTRIES.flatMap((each) => each.tones);
+
 /** The signals between exchanges (MF R1): two of six frequencies. KP starts a number, ST ends it; 2600 hertz frees a trunk. */
 const TRUNK_PAIRS: [string, number, number][] = [['1', 700, 900], ['2', 700, 1100], ['3', 900, 1100], ['4', 700, 1300],
   ['5', 900, 1300], ['6', 1100, 1300], ['7', 700, 1500], ['8', 900, 1500], ['9', 1100, 1500], ['KP', 1100, 1700],
@@ -71,7 +97,9 @@ export function renderTone(tone: Tone, sampleRate: number): Float32Array<ArrayBu
       const edge = fades ? Math.min(1, position / fade, (length - 1 - position) / fade) : 1;
       let sum = 0;
       for (const frequency of segment.frequencies) sum += Math.sin((2 * Math.PI * frequency * position) / sampleRate);
-      samples[start + position] = segment.frequencies.length ? (sum / segment.frequencies.length) * edge : 0;
+      // a modulated tone swells and dies at its second, low frequency
+      const swell = segment.modulation ? (1 + Math.cos((2 * Math.PI * segment.modulation * position) / sampleRate)) / 2 : 1;
+      samples[start + position] = segment.frequencies.length ? (sum / segment.frequencies.length) * edge * swell : 0;
     }
     start += length;
   });
