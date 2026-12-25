@@ -1,0 +1,22 @@
+{
+  "modules": [
+    {
+      "model": "DTMF",
+      "name": "DTMF Tone Generator",
+      "does": "THE SIXTEEN TONES OF A TELEPHONE KEYPAD",
+      "view": "dtmf",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/DTMFtones.WBSps.ca", "path": "web/dtmf-tones.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "none", "out": "audio" },
+      "guide": [
+        "PICK the output at OUTPUT.",
+        "SET LEVEL.",
+        "HOLD a key of the pad. The tone plays.",
+        "PUSH BUSY or DIAL TONE to leave it on.",
+        "PUSH it again to stop."
+      ]
+    }
+  ]
+}

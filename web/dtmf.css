@@ -1,0 +1,26 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* The DTMF (Dual-Tone Multi-Frequency) rack: the dial pad, the call progress tones and the trunk signals. */
+.dtmf-bay { justify-content: flex-start; }
+.dtmf-bay .wbs-mod { display: flex; flex-direction: column; gap: 10px; padding-left: 12px; padding-right: 12px; flex: none; }
+.dtmf-pad { width: 320px; }
+.dtmf-progress { width: 200px; }
+.dtmf-trunk { width: 250px; }
+.dtmf-screen { background: #08090b; color: #ff5a4d; font: 700 22px/1.3 ui-monospace, monospace; padding: 8px 10px; min-height: 58px; border-radius: 3px; display: flex; flex-direction: column; letter-spacing: 2px; }
+.dtmf-screen b { min-height: 1.3em; }
+.dtmf-screen span { font-size: 11px; letter-spacing: 1px; color: #c9534a; }
+.dtmf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dtmf-three { grid-template-columns: repeat(3, 1fr); }
+.dtmf-list { display: flex; flex-direction: column; gap: 8px; }
+.dtmf-key, .dtmf-clear { background: linear-gradient(#3b424c, #232830); color: #eef1f4; border: 1px solid #10131a; border-radius: 4px; box-shadow: 0 2px 0 #0b0d11; cursor: pointer; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; user-select: none; touch-action: none; }
+.dtmf-key { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dtmf-key b { font-size: 20px; }
+.dtmf-key small { font-size: 8px; font-weight: 700; color: #f0a020; }
+.dtmf-three .dtmf-key:last-child { grid-column: span 3; }
+.dtmf-list .dtmf-key { min-height: 38px; }
+.dtmf-list .dtmf-key b { font-size: 11px; letter-spacing: 1px; }
+.dtmf-key[aria-pressed='true'] { background: linear-gradient(#3fd37a, #1d8f4c); color: #06210f; box-shadow: none; transform: translateY(2px); }
+.dtmf-key[aria-pressed='true'] small { color: #06210f; }
+.dtmf-clear { font-size: 11px; font-weight: 700; padding: 6px; }
+.dtmf-row { display: flex; align-items: center; gap: 8px; font: 700 10px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; }
+.dtmf-row input, .dtmf-row select { flex: 1; min-width: 0; }
+.dtmf-row output { width: 58px; text-align: right; }

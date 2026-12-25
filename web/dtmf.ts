@@ -1,0 +1,123 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/**
+ * The DTMF (Dual-Tone Multi-Frequency) tone generator: a dial pad of sixteen keys, the call progress tones and the trunk
+ * signals, out of a picked output. A dial pad key sounds while it is held; the others stay on until pushed again.
+ *
+ * Used by: the XTM's (Ward-Beck XTM console) TONES views (#dtmf).
+ */
+import { onShown } from '../../src/modules/visible-loop';
+import { KEYPAD_ROWS, KEYPAD_TONES, PROGRESS_TONES, TRUNK_TONES, type Tone } from './dtmf-tones';
+import { TonePlayer } from './tone-player';
+
+const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES };
+const top = (model: string, does: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div><div class="wbs-mod-does">${does}</div>`;
+const keys = (group: string, tones: Tone[]) => tones.map((tone) => {
+  const frequencies = tone.segments.flatMap((segment) => segment.frequencies).join(' + ');
+  const face = group === 'progress' ? tone.label : tone.key;
+  const small = group === 'progress' ? '' : tone.label;
+  return `<button type="button" class="dtmf-key" data-dtmf="${group}:${tone.key}" aria-pressed="false" title="${frequencies} Hz"><b>${face}</b>${small ? `<small>${small}</small>` : ''}</button>`;
+}).join('');
+
+export class DtmfView {
+  private player = new TonePlayer();
+  private held: HTMLElement | null = null;
+  private dialled = '';
+
+  constructor(private element: HTMLElement) {}
+
+  build(): void {
+    this.element.innerHTML = `<div class="wbs-bay dtmf-bay" aria-label="DTMF tone generator">
+      <section class="wbs-mod dtmf-pad">${top('DTMF', 'DIAL PAD')}
+        <div class="dtmf-screen" role="status"><b data-dtmf-dialled></b><span data-dtmf-said>PUSH A KEY</span></div>
+        <div class="dtmf-grid">${keys('pad', KEYPAD_ROWS.flat().map((key) => KEYPAD_TONES.find((tone) => tone.key === key)!))}</div>
+        <button type="button" class="dtmf-clear" data-dtmf-clear>CLEAR</button>
+        <label class="dtmf-row">LEVEL <input type="range" min="-40" max="0" step="1" value="${this.player.levelDecibels}" data-dtmf-level><output>${this.player.levelDecibels} dBFS</output></label>
+        <label class="dtmf-row">OUTPUT <select data-dtmf-output ${this.player.canPickOutput ? '' : 'disabled'}><option value="">COMPUTER OUTPUT</option></select></label>
+      </section><i class="wbs-spacer" aria-hidden="true"></i>
+      <section class="wbs-mod dtmf-progress">${top('DTMF', 'CALL PROGRESS')}<div class="dtmf-list">${keys('progress', PROGRESS_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
+      <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section>
+    </div>`;
+    this.bind();
+  }
+
+  private bind(): void {
+    const element = this.element;
+    element.addEventListener('pointerdown', (event) => {
+      const key = (event.target as HTMLElement).closest<HTMLElement>('[data-dtmf]');
+      if (key?.dataset.dtmf!.startsWith('pad:')) this.press(key);
+    });
+    for (const name of ['pointerup', 'pointercancel']) window.addEventListener(name, () => this.release());
+    element.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement, key = target.closest<HTMLElement>('[data-dtmf]');
+      if (target.closest('[data-dtmf-clear]')) { this.dialled = ''; this.show('PUSH A KEY'); return; }
+      if (!key || key.dataset.dtmf!.startsWith('pad:')) return;
+      if (key.getAttribute('aria-pressed') === 'true') this.quiet();
+      else this.sound(key);
+    });
+    // The computer's keys are the dial pad while this view is on screen.
+    window.addEventListener('keydown', (event) => {
+      if (!element.offsetParent || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      if ((event.target as HTMLElement).closest?.('input, select, textarea, [contenteditable]')) return;
+      const key = element.querySelector<HTMLElement>(`[data-dtmf="pad:${CSS.escape(event.key.toUpperCase())}"]`);
+      if (!key) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.press(key);
+    }, true);
+    window.addEventListener('keyup', (event) => { if (this.held?.dataset.dtmf === `pad:${event.key.toUpperCase()}`) this.release(); });
+    window.addEventListener('blur', () => this.release());
+    element.querySelector<HTMLInputElement>('[data-dtmf-level]')!.addEventListener('input', (event) => {
+      const slider = event.target as HTMLInputElement;
+      this.player.levelDecibels = +slider.value;
+      slider.nextElementSibling!.textContent = `${slider.value} dBFS`;
+      this.quiet(); // The new level is at the next push.
+    });
+    element.querySelector<HTMLSelectElement>('[data-dtmf-output]')!.addEventListener('change', (event) => {
+      this.quiet();
+      this.player.output = (event.target as HTMLSelectElement).value;
+    });
+    navigator.mediaDevices?.addEventListener('devicechange', () => void this.listOutputs());
+    onShown(element, (shown) => { if (shown) void this.listOutputs(); else this.quiet(); });
+  }
+
+  /** The outputs that the browser lists (it names them only after it was allowed to use a microphone). */
+  private async listOutputs(): Promise<void> {
+    const select = this.element.querySelector<HTMLSelectElement>('[data-dtmf-output]')!;
+    const devices = (await navigator.mediaDevices?.enumerateDevices().catch(() => [])) ?? [];
+    const outputs = devices.filter((device) => device.kind === 'audiooutput' && device.deviceId && device.deviceId !== 'default' && device.deviceId !== 'communications');
+    const options = [new Option('COMPUTER OUTPUT', ''), ...outputs.map((device, deviceNumber) => new Option(device.label || `OUTPUT ${deviceNumber + 1}`, device.deviceId))];
+    if (this.player.output && !outputs.some((device) => device.deviceId === this.player.output)) options.push(new Option('OUTPUT GONE', this.player.output));
+    select.replaceChildren(...options);
+    select.value = this.player.output;
+  }
+
+  private press(key: HTMLElement): void {
+    this.held = key;
+    this.dialled = (this.dialled + key.dataset.dtmf!.slice(4)).slice(-12);
+    this.sound(key);
+  }
+
+  private release(): void {
+    if (!this.held) return;
+    this.held = null;
+    this.quiet();
+  }
+
+  private sound(key: HTMLElement): void {
+    const [group, name] = key.dataset.dtmf!.split(':'), tone = GROUPS[group].find((candidate) => candidate.key === name)!;
+    this.light(key);
+    this.show(key.title);
+    void this.player.play(tone).then((played) => { if (!played) { this.light(null); this.show('OUTPUT GONE'); } });
+  }
+
+  private quiet(): void { this.player.stop(); this.light(null); }
+
+  private light(key: HTMLElement | null): void {
+    this.element.querySelectorAll('[data-dtmf]').forEach((other) => other.setAttribute('aria-pressed', String(other === key)));
+  }
+
+  private show(said: string): void {
+    this.element.querySelector('[data-dtmf-dialled]')!.textContent = this.dialled;
+    this.element.querySelector('[data-dtmf-said]')!.textContent = said;
+  }
+}
