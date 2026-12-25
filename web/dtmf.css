@@ -47,3 +47,5 @@
 .dtmf-country { display: grid; grid-template-columns: 26px repeat(4, 1fr); gap: 6px; align-items: center; font: 700 11px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; }
 .dtmf-country .dtmf-key { min-height: 38px; }
 .dtmf-country .dtmf-key b { font-size: 10px; letter-spacing: 1px; }
+/* the dial screen holds the whole of a long number */
+.dtmf-pad .dtmf-screen input { font-size: 15px; letter-spacing: 0; }

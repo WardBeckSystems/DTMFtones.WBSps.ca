@@ -37,7 +37,7 @@ export class DtmfView {
   build(): void {
     this.element.innerHTML = `<div class="wbs-bay dtmf-bay" aria-label="DTMF tone generator">
       <section class="wbs-mod dtmf-pad" data-rack-units="2" style="--rack-units:2">${top('DTMF', 'DIAL PAD')}
-        <div class="dtmf-screen"><input type="text" maxlength="40" data-dtmf-number placeholder="NUMBER" spellcheck="false" autocomplete="off" aria-label="Number to dial: 0-9, *, #, A-D; a comma pauses"><span data-dtmf-said role="status">PUSH A KEY</span></div>
+        <div class="dtmf-screen"><input type="text" maxlength="40" data-dtmf-number value="333,333,39123,666,6633,33322329" placeholder="NUMBER" spellcheck="false" autocomplete="off" aria-label="Number to dial: 0-9, *, #, A-D; a comma pauses"><span data-dtmf-said role="status">PUSH A KEY</span></div>
         <div class="dtmf-grid">${keys('pad', KEYPAD_ROWS.flat().map((key) => KEYPAD_TONES.find((tone) => tone.key === key)!))}</div>
         <div class="dtmf-actions"><button type="button" class="dtmf-clear" data-dtmf-pause title="Add a pause of two seconds">, PAUSE</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-dial="slow" aria-pressed="false" title="Five keys a second">DIAL SLOW</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-dial="fast" aria-pressed="false" title="Ten keys a second">DIAL FAST</button><button type="button" class="dtmf-clear" data-dtmf-clear>CLEAR</button></div>
         <label class="dtmf-row">LEVEL <input type="range" min="-40" max="0" step="1" value="${this.player.levelDecibels}" data-dtmf-level><output>${this.player.levelDecibels} dBFS</output></label>
