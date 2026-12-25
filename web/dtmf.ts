@@ -1,13 +1,16 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The DTMF (Dual-Tone Multi-Frequency) tone generator: a dial pad of sixteen keys, the call progress tones and the trunk
+ * The DTMF (Dual-Tone Multi-Frequency) rack. The generator: a dial pad of sixteen keys, the call progress tones and the trunk
  * signals, out of a picked output. A dial pad key sounds while it is held; the others stay on until pushed again.
+ *
+ * Beside it: the decoder and the telephone tone detector (tone-listener.ts).
  *
  * Used by: the XTM's (Ward-Beck XTM console) TONES views (#dtmf).
  */
 import { onShown } from '../../src/modules/visible-loop';
 import { KEYPAD_ROWS, KEYPAD_TONES, PROGRESS_TONES, TRUNK_TONES, type Tone } from './dtmf-tones';
 import { TonePlayer } from './tone-player';
+import { Listener, listenerHtml } from './tone-listener';
 
 const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES };
 const top = (model: string, does: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div><div class="wbs-mod-does">${does}</div>`;
@@ -22,6 +25,7 @@ export class DtmfView {
   private player = new TonePlayer();
   private held: HTMLElement | null = null;
   private dialled = '';
+  private listener!: Listener;
 
   constructor(private element: HTMLElement) {}
 
@@ -35,9 +39,11 @@ export class DtmfView {
         <label class="dtmf-row">OUTPUT <select data-dtmf-output ${this.player.canPickOutput ? '' : 'disabled'}><option value="">COMPUTER OUTPUT</option></select></label>
       </section><i class="wbs-spacer" aria-hidden="true"></i>
       <section class="wbs-mod dtmf-progress">${top('DTMF', 'CALL PROGRESS')}<div class="dtmf-list">${keys('progress', PROGRESS_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
-      <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section>
+      <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>${listenerHtml(top)}
     </div>`;
     this.bind();
+    this.listener = new Listener(this.element, this.player);
+    this.listener.bind();
   }
 
   private bind(): void {
@@ -77,7 +83,7 @@ export class DtmfView {
       this.player.output = (event.target as HTMLSelectElement).value;
     });
     navigator.mediaDevices?.addEventListener('devicechange', () => void this.listOutputs());
-    onShown(element, (shown) => { if (shown) void this.listOutputs(); else this.quiet(); });
+    onShown(element, (shown) => { if (shown) { void this.listOutputs(); void this.listener.listInputs(); } else { this.quiet(); this.listener.stop(); } });
   }
 
   /** The outputs that the browser lists (it names them only after it was allowed to use a microphone). */
@@ -93,7 +99,7 @@ export class DtmfView {
 
   private press(key: HTMLElement): void {
     this.held = key;
-    this.dialled = (this.dialled + key.dataset.dtmf!.slice(4)).slice(-12);
+    this.dialled = (this.dialled + key.dataset.dtmf!.slice(4)).slice(-9);
     this.sound(key);
   }
 

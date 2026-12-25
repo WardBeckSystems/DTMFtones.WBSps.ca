@@ -17,6 +17,24 @@
         "PUSH BUSY or DIAL TONE to leave it on.",
         "PUSH it again to stop."
       ]
+    },
+    {
+      "model": "DTMFD",
+      "name": "DTMF Decoder and Tone Detector",
+      "does": "NAMES THE TELEPHONE TONES THAT IT HEARS",
+      "view": "dtmf",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/DTMFtones.WBSps.ca", "path": "web/tone-detector.ts", "crate": null },
+      "engine": null,
+      "io": { "in": "audio", "out": "none" },
+      "guide": [
+        "PICK the source at SOURCE.",
+        "PLAY a tone into it.",
+        "READ the key on the decoder.",
+        "READ the name and length on the detector.",
+        "PUSH CLEAR to start again."
+      ]
     }
   ]
 }

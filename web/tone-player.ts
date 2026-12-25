@@ -14,16 +14,22 @@ export class TonePlayer {
   private audioContext: OutputContext | null = null;
   private sounding: { source: AudioBufferSourceNode; gain: GainNode; started: number } | null = null;
   private turn = 0;
+  private heard: GainNode | null = null;
   /** '' is the output of the computer. */
   output = '';
   levelDecibels = -12;
   readonly canPickOutput = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
 
+  context(): AudioContext { return (this.audioContext ??= new AudioContext() as OutputContext); }
+
+  /** Everything that the generator plays, for the decoder. */
+  monitor(): GainNode { return (this.heard ??= this.context().createGain()); }
+
   /** Plays a tone until stop(). It gives false when the picked output is gone: nothing plays anywhere else in its place. */
   async play(tone: Tone): Promise<boolean> {
     this.stop();
     const turn = ++this.turn;
-    const audioContext = (this.audioContext ??= new AudioContext() as OutputContext);
+    const audioContext = this.context() as OutputContext;
     try {
       await audioContext.setSinkId?.(this.output);
       await audioContext.resume();
@@ -38,6 +44,7 @@ export class TonePlayer {
     gain.gain.setValueAtTime(0, audioContext.currentTime);
     gain.gain.linearRampToValueAtTime(10 ** (this.levelDecibels / 20), audioContext.currentTime + 0.004);
     source.connect(gain).connect(audioContext.destination);
+    gain.connect(this.monitor());
     source.start();
     this.sounding = { source, gain, started: audioContext.currentTime };
     return true;

@@ -24,3 +24,7 @@
 .dtmf-row { display: flex; align-items: center; gap: 8px; font: 700 10px 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 1px; }
 .dtmf-row input, .dtmf-row select { flex: 1; min-width: 0; }
 .dtmf-row output { width: 58px; text-align: right; }
+.dtmf-decoder, .dtmf-detector { width: 260px; }
+.dtmf-big b { font-size: 72px; line-height: 1.2; text-align: center; min-height: 86px; }
+.dtmf-digits { min-height: 80px; word-break: break-all; font-size: 18px; }
+.dtmf-log { margin: 0; padding: 0; list-style: none; font: 700 11px/1.9 ui-monospace, monospace; }

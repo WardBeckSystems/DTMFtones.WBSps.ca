@@ -1,6 +1,10 @@
 // Checks the tones: each rendered tone holds its own frequencies and not those of another key.
 import assert from 'node:assert';
 import { KEYPAD_TONES, PROGRESS_TONES, TRUNK_TONES, ROW_FREQUENCIES, COLUMN_FREQUENCIES, renderTone } from '../web/dtmf-tones.ts';
+import { register } from 'node:module';
+// The sources import each other without the ending, as the app's bundler reads them.
+register('data:text/javascript,export const resolve = (name, context, next) => next(/^[.]{1,2}[/]/.test(name) && !/[.](ts|mjs)$/.test(name) ? name + ".ts" : name, context);');
+const { detect, SIGNATURES, ToneLog } = await import('../web/tone-detector.ts');
 
 const SAMPLE_RATE = 48000;
 /** The strength of one frequency in the samples (1 is full scale). */
@@ -31,3 +35,28 @@ assert.equal(busy.length, SAMPLE_RATE);
 assert.ok(busy.subarray(SAMPLE_RATE / 2).every((sample) => sample === 0), 'busy rests for half a second');
 assert.equal(TRUNK_TONES.length, 13);
 console.log('dtmf-tones: all pass');
+
+// The detector: each tone is heard as itself, also off frequency and in noise; noise alone is nothing.
+let seed = 1;
+const noise = () => ((seed = (seed * 48271) % 2147483647) / 2147483647) * 2 - 1;
+const window_ = (frequencies, shift = 1, noisy = 0.01) => Float32Array.from({ length: 4096 }, (_, position) =>
+  frequencies.reduce((sum, frequency) => sum + 0.2 * Math.sin((2 * Math.PI * frequency * shift * position) / SAMPLE_RATE), 0) + noisy * noise());
+for (const signature of SIGNATURES) {
+  // MF 7 (700 + 1500) and key 3 (697 + 1477) are too near each other to be told apart when a sender is far off.
+  const near = signature.name === '3' || signature.name === 'MF 7';
+  for (const shift of near ? [0.996, 1, 1.004] : [0.985, 1, 1.015]) assert.equal(detect(window_(signature.frequencies, shift), SAMPLE_RATE)?.name, signature.name, `${signature.name} at ${shift}`);
+}
+assert.equal(detect(window_([], 1, 0.5), SAMPLE_RATE), null, 'noise is no tone');
+assert.equal(detect(window_([697]), SAMPLE_RATE), null, 'half a key is no tone');
+assert.equal(detect(new Float32Array(4096), SAMPLE_RATE), null, 'silence is no tone');
+
+const log = new ToneLog(), busySignature = SIGNATURES.find((signature) => signature.name === 'BUSY / REORDER'), ended = [];
+[[busySignature, 0.5], [null, 0.5], [busySignature, 0.25], [null, 0.2]].reduce((from, [signature, length]) => {
+  for (let step = 0; step < Math.round(length / 0.02); step++) {
+    const event = log.take(signature, from + step * 0.02);
+    if (event?.change === 'ended') ended.push(event.heard.name);
+  }
+  return from + length;
+}, 0);
+assert.deepEqual(ended, ['BUSY', 'REORDER']);
+console.log('tone-detector: all pass');
