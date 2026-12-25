@@ -14,7 +14,7 @@ import { Listener, listenerHtml } from './tone-listener';
 import { encodeT9, T9_END, T9_START } from './t9';
 
 /** A tone and the gap after it, in thousandths of a second, for each dialling speed: 5 and 10 keys a second. */
-const TONE_MILLISECONDS = { slow: 100, fast: 50 };
+const TONE_MILLISECONDS = { slow: 100, fast: 70 };
 type Speed = keyof typeof TONE_MILLISECONDS;
 const GROUPS: Record<string, Tone[]> = { pad: KEYPAD_TONES, progress: PROGRESS_TONES, trunk: TRUNK_TONES, world: WORLD_TONES };
 const top = (model: string, does: string) => `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${model}</span></div><div class="wbs-mod-does">${does}</div>`;
