@@ -20,9 +20,9 @@
       "guide": [
         "PICK the output at OUTPUT.",
         "SET LEVEL.",
-        "HOLD a key of the pad. The tone plays.",
-        "PUSH BUSY or DIAL TONE to leave it on.",
-        "PUSH it again to stop."
+        "HOLD a pad key: the tone plays.",
+        "PUSH BUSY or DIAL TONE: stays on.",
+        "LISTEN. PUSH it again to stop."
       ]
     },
     {
@@ -43,9 +43,9 @@
         "out": "audio"
       },
       "guide": [
-        "PICK the output at OUTPUT of the dial pad.",
+        "PICK the OUTPUT on the DTMF.",
         "PUSH a country's tone.",
-        "PUSH it again to stop."
+        "LISTEN. PUSH it again to stop."
       ]
     },
     {
@@ -66,11 +66,11 @@
         "out": "none"
       },
       "guide": [
-        "PICK the source at SOURCE.",
-        "PLAY a tone into it.",
-        "READ the key on the decoder.",
-        "READ the name and length on the detector.",
-        "PUSH CLEAR to start again."
+        "PICK THIS GENERATOR at SOURCE.",
+        "PUSH CLEAR to empty the digits.",
+        "PUSH a key on the dial pad.",
+        "WATCH the key show on the decoder.",
+        "WATCH the detector: name and length."
       ]
     },
     {
@@ -92,9 +92,9 @@
       },
       "guide": [
         "TYPE the text in the box.",
-        "READ the keys under it.",
+        "WATCH the keys appear under it.",
         "PUSH SEND SLOW or SEND FAST.",
-        "PUSH it again to stop."
+        "LISTEN. PUSH the key again to stop."
       ]
     },
     {
@@ -115,10 +115,10 @@
         "out": "none"
       },
       "guide": [
-        "PICK the source on the DECODER.",
-        "SEND a message into it.",
-        "READ the text here.",
-        "PUSH CLEAR on the DECODER to start again."
+        "PICK the source on the DTMFD.",
+        "PUSH CLEAR on the DTMFD.",
+        "PUSH send on the message module.",
+        "WATCH the text appear here."
       ]
     }
   ]

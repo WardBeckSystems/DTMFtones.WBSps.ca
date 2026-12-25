@@ -44,10 +44,10 @@ export class DtmfView {
         <label class="dtmf-row">OUTPUT <select data-dtmf-output ${this.player.canPickOutput ? '' : 'disabled'}><option value="">COMPUTER OUTPUT</option></select></label>
       </section><i class="wbs-spacer" aria-hidden="true"></i>
       <section class="wbs-mod dtmf-progress">${top('DTMF', 'NORTH AMERICA')}<div class="dtmf-list">${keys('progress', PROGRESS_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
-      <section class="wbs-mod dtmf-world" data-rack-units="2" style="--rack-units:2">${top('DTMF', 'INTERNATIONAL')}${COUNTRIES.map((each) =>
+      <section class="wbs-mod dtmf-world" data-rack-units="2" style="--rack-units:2">${top('DTMFI', 'INTERNATIONAL')}${COUNTRIES.map((each) =>
         `<div class="dtmf-country"><span title="${each.name}">${each.code}</span>${keys('world', each.tones)}</div>`).join('')}</section><i class="wbs-spacer" aria-hidden="true"></i>
       <section class="wbs-mod dtmf-trunk">${top('DTMF', 'TRUNK MF R1')}<div class="dtmf-grid dtmf-three">${keys('trunk', TRUNK_TONES)}</div></section><i class="wbs-spacer" aria-hidden="true"></i>
-      <section class="wbs-mod dtmf-message">${top('DTMF', 'T9 MESSAGE')}
+      <section class="wbs-mod dtmf-message">${top('DTMFM', 'T9 MESSAGE')}
         <div class="dtmf-screen"><textarea maxlength="160" rows="5" data-dtmf-message placeholder="TEXT" spellcheck="false" aria-label="Text message: letters, digits and . , ? ! ' -"></textarea></div>
         <div class="dtmf-screen dtmf-digits" data-dtmf-encoded aria-label="The keys that will be sent"></div>
         <div class="dtmf-actions"><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-send="slow" aria-pressed="false">SEND SLOW</button><button type="button" class="dtmf-clear dtmf-dial" data-dtmf-send="fast" aria-pressed="false">SEND FAST</button></div>

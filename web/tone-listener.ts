@@ -11,17 +11,17 @@ import { T9Reader } from './t9';
 const OFF = 'off', GENERATOR = 'generator', COMPUTER = 'computer';
 
 export const listenerHtml = (top: (model: string, does: string) => string) => `
-  <section class="wbs-mod dtmf-decoder">${top('DTMF', 'DECODER')}
+  <section class="wbs-mod dtmf-decoder">${top('DTMFD', 'DECODER')}
     <label class="dtmf-row">SOURCE <select data-dtmf-source><option value="${OFF}">OFF</option><option value="${GENERATOR}">THIS GENERATOR</option><option value="${COMPUTER}">COMPUTER INPUT</option></select></label>
     <div class="dtmf-screen dtmf-big" role="status"><b data-dtmf-digit></b><span data-dtmf-listening>OFF</span></div>
     <div class="dtmf-screen dtmf-digits" data-dtmf-digits aria-label="Decoded digits"></div>
     <button type="button" class="dtmf-clear" data-dtmf-forget>CLEAR</button>
   </section><i class="wbs-spacer" aria-hidden="true"></i>
-  <section class="wbs-mod dtmf-detector">${top('DTMF', 'TONE DETECTOR')}
+  <section class="wbs-mod dtmf-detector">${top('DTMFD', 'TONE DETECTOR')}
     <div class="dtmf-screen" role="status"><b data-dtmf-tone></b><span data-dtmf-length></span></div>
     <ol class="dtmf-log" data-dtmf-log aria-label="Tones heard, newest first"></ol>
   </section><i class="wbs-spacer" aria-hidden="true"></i>
-  <section class="wbs-mod dtmf-t9">${top('DTMF', 'T9 DETECTION')}
+  <section class="wbs-mod dtmf-t9">${top('DTMFT', 'T9 DETECTION')}
     <div class="dtmf-screen dtmf-text" role="status"><b data-dtmf-t9></b><span data-dtmf-t9state>NO T9 MESSAGE HEARD</span></div>
   </section>`;
 
