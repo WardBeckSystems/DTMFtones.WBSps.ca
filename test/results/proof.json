@@ -1,0 +1,39 @@
+{
+ "format": 1,
+ "units": {
+  "tests": {
+   "format": 1,
+   "unit": "tests",
+   "status": "skipped",
+   "why": "no test/module-test.json: this module is not tested",
+   "date": "2026-12-26T13:37:29Z",
+   "fingerprint": "c5b346781fe8223eaf01e01cc8f4409af1e05a70659499df76a2311b9e5a02f7",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "7df9f1268c375717397713eeb3e9dde82a8c048a",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "43b091894a37"
+  }
+ },
+ "sets": {
+  "43b091894a37": [
+   "DTMFtones.WBSps.ca/LICENSE",
+   "DTMFtones.WBSps.ca/NOTICE",
+   "DTMFtones.WBSps.ca/README.md",
+   "DTMFtones.WBSps.ca/module-interface.json",
+   "DTMFtones.WBSps.ca/module.json",
+   "DTMFtones.WBSps.ca/test/dtmf-tones.test.mjs",
+   "DTMFtones.WBSps.ca/test/run.mjs",
+   "DTMFtones.WBSps.ca/web/dtmf-tones.ts",
+   "DTMFtones.WBSps.ca/web/dtmf.css",
+   "DTMFtones.WBSps.ca/web/dtmf.ts",
+   "DTMFtones.WBSps.ca/web/t9.ts",
+   "DTMFtones.WBSps.ca/web/tone-detector.ts",
+   "DTMFtones.WBSps.ca/web/tone-listener.ts",
+   "DTMFtones.WBSps.ca/web/tone-player.ts"
+  ]
+ }
+}
