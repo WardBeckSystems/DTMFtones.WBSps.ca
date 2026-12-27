@@ -6,23 +6,25 @@
    "unit": "tests",
    "status": "skipped",
    "why": "no test/module-test.json: this module is not tested",
-   "date": "2026-12-26T13:37:29Z",
-   "fingerprint": "c5b346781fe8223eaf01e01cc8f4409af1e05a70659499df76a2311b9e5a02f7",
-   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
-   "moduleCommit": "7df9f1268c375717397713eeb3e9dde82a8c048a",
+   "date": "2026-12-27T02:44:16Z",
+   "fingerprint": "01292e7f68237e3afdb8ade07c794ec20ef8ac30ce0d5d66a596748853ef0230",
+   "shellCommit": "41e9a89719c64a253f50f5d66430210eb3c17537",
+   "moduleCommit": "0946a7e0aa260334425680d4db2c69f0c9640bc3",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "43b091894a37"
+   "dependencies": "aba60727d180"
   }
  },
  "sets": {
-  "43b091894a37": [
+  "aba60727d180": [
    "DTMFtones.WBSps.ca/LICENSE",
    "DTMFtones.WBSps.ca/NOTICE",
    "DTMFtones.WBSps.ca/README.md",
+   "DTMFtones.WBSps.ca/midi/README.md",
+   "DTMFtones.WBSps.ca/midi/profile.json",
    "DTMFtones.WBSps.ca/module-interface.json",
    "DTMFtones.WBSps.ca/module.json",
    "DTMFtones.WBSps.ca/test/dtmf-tones.test.mjs",
