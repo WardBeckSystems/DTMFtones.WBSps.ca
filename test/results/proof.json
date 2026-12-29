@@ -20,22 +20,22 @@
  },
  "sets": {
   "aba60727d180": [
-   "DTMFtones.WBSps.ca/LICENSE",
-   "DTMFtones.WBSps.ca/NOTICE",
-   "DTMFtones.WBSps.ca/README.md",
-   "DTMFtones.WBSps.ca/midi/README.md",
-   "DTMFtones.WBSps.ca/midi/profile.json",
-   "DTMFtones.WBSps.ca/module-interface.json",
-   "DTMFtones.WBSps.ca/module.json",
-   "DTMFtones.WBSps.ca/test/dtmf-tones.test.mjs",
-   "DTMFtones.WBSps.ca/test/run.mjs",
-   "DTMFtones.WBSps.ca/web/dtmf-tones.ts",
-   "DTMFtones.WBSps.ca/web/dtmf.css",
-   "DTMFtones.WBSps.ca/web/dtmf.ts",
-   "DTMFtones.WBSps.ca/web/t9.ts",
-   "DTMFtones.WBSps.ca/web/tone-detector.ts",
-   "DTMFtones.WBSps.ca/web/tone-listener.ts",
-   "DTMFtones.WBSps.ca/web/tone-player.ts"
+   "SUB MODULE - DTMFtones.WBSps.ca/LICENSE",
+   "SUB MODULE - DTMFtones.WBSps.ca/NOTICE",
+   "SUB MODULE - DTMFtones.WBSps.ca/README.md",
+   "SUB MODULE - DTMFtones.WBSps.ca/midi/README.md",
+   "SUB MODULE - DTMFtones.WBSps.ca/midi/profile.json",
+   "SUB MODULE - DTMFtones.WBSps.ca/module-interface.json",
+   "SUB MODULE - DTMFtones.WBSps.ca/module.json",
+   "SUB MODULE - DTMFtones.WBSps.ca/test/dtmf-tones.test.mjs",
+   "SUB MODULE - DTMFtones.WBSps.ca/test/run.mjs",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/dtmf-tones.ts",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/dtmf.css",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/dtmf.ts",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/t9.ts",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/tone-detector.ts",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/tone-listener.ts",
+   "SUB MODULE - DTMFtones.WBSps.ca/web/tone-player.ts"
   ]
  }
 }
