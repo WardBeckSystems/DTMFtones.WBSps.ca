@@ -1,0 +1,459 @@
+{
+  "modules": [
+    {
+      "model": "DTMF",
+      "name": "DTMF Tone Generator",
+      "purpose": "The DTMF module makes the tones of a telephone. DTMF (Dual-Tone Multi-Frequency) is the pair of tones that each key of a telephone sends. Use it to dial into a line, or to test equipment that listens for keys.",
+      "works": "The tones are made in this page and play on the output that you pick, so the module does not need the Audio Tap. The generator has three parts. DIAL PAD has the 16 keys and dials a whole number. NORTH AMERICA has the tones that a telephone line plays to a caller. TRUNK MF R1 has the tones that telephone exchanges used between them. A dial pad key sounds while you hold it. A tone on the other two parts stays on until you push its key again. LEVEL and OUTPUT are on the dial pad and work for the telephone modules together.",
+      "controls": [
+        {
+          "name": "Number box",
+          "does": "Holds the number to dial, with 40 characters at most. You can write 0 to 9, *, #, A to D, and a comma for a pause.",
+          "match": [
+            "[data-dtmf-number]"
+          ]
+        },
+        {
+          "name": "Status line",
+          "does": "Shows PUSH A KEY, or the key that sounds.",
+          "match": [
+            "[data-dtmf-said]"
+          ]
+        },
+        {
+          "name": "Keys 0 to 9, *, #, A to D",
+          "does": "Send the two tones of the key while you hold it, for 0.1 s at least. The same keys of your computer keyboard work too.",
+          "match": [
+            "[data-dtmf^=\"pad:\"]"
+          ]
+        },
+        {
+          "name": ", PAUSE",
+          "does": "Adds a pause of 2 s to the number.",
+          "match": [
+            "[data-dtmf-pause]"
+          ]
+        },
+        {
+          "name": "DIAL SLOW",
+          "does": "Dials the number in the box at five keys each second. Push it again to stop.",
+          "match": [
+            "[data-dtmf-dial=\"slow\"]"
+          ]
+        },
+        {
+          "name": "DIAL FAST",
+          "does": "Dials the number with shorter tones of 70 ms.",
+          "match": [
+            "[data-dtmf-dial=\"fast\"]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Empties the number box.",
+          "match": [
+            "[data-dtmf-clear]"
+          ]
+        },
+        {
+          "name": "LEVEL",
+          "does": "Sets the level from −40 to 0 dBFS. It starts at −12 dBFS. A move of the slider stops the tone.",
+          "match": [
+            "[data-dtmf-level]"
+          ]
+        },
+        {
+          "name": "OUTPUT",
+          "does": "Selects the output of this computer. It starts at COMPUTER OUTPUT.",
+          "match": [
+            "[data-dtmf-output]",
+            ".dm-select"
+          ]
+        },
+        {
+          "name": "DIAL TONE, RINGBACK, BUSY and REORDER",
+          "where": "On the NORTH AMERICA module",
+          "does": "Play what a caller hears: the line is ready, the other telephone rings, it is busy, or the network is full."
+        },
+        {
+          "name": "CALL WAITING, OFF HOOK and SIT",
+          "where": "On the NORTH AMERICA module",
+          "does": "Play the second-call tone, the tone of a handset that is not hung up, and the SIT (Special Information Tone) before a recorded message."
+        },
+        {
+          "name": "1 to 9, 0, KP and ST",
+          "where": "On the TRUNK MF R1 module",
+          "does": "Play the MF R1 digits of a trunk line. KP starts a number and ST ends it."
+        },
+        {
+          "name": "2600",
+          "where": "On the TRUNK MF R1 module",
+          "does": "Plays the 2600 Hz supervision tone of a trunk line that is free."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "dial a number into a line",
+          "steps": [
+            "Pick the output that feeds the telephone line at OUTPUT.",
+            "Set LEVEL.",
+            "Write the number in the number box.",
+            "Push , PAUSE where the line needs time.",
+            "Push DIAL SLOW."
+          ],
+          "result": "The keys sound one after the other, and the line dials the number."
+        },
+        {
+          "title": "send one key to a menu",
+          "steps": [
+            "Wait for the voice of the menu.",
+            "Hold the key on the pad until the menu reacts.",
+            "Let the key go."
+          ],
+          "result": "The menu goes to the next step."
+        },
+        {
+          "title": "play a busy tone in a program",
+          "steps": [
+            "Go to the NORTH AMERICA module.",
+            "Push BUSY.",
+            "Push BUSY again at the end."
+          ],
+          "result": "The tone plays with its own rhythm until the second push."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "No tone comes from the loudspeaker.",
+          "cause": "LEVEL is too low, or OUTPUT is set to another output.",
+          "remedy": "Raise LEVEL and pick the right output at OUTPUT."
+        },
+        {
+          "sign": "The line misses some of the keys.",
+          "cause": "The tones are too short for the equipment.",
+          "remedy": "Use DIAL SLOW, or hold each key longer."
+        },
+        {
+          "sign": "The tone stops when you set the level.",
+          "cause": "A move of LEVEL stops the tone.",
+          "remedy": "Set LEVEL first, then push the key again."
+        }
+      ],
+      "notes": [
+        "When the output that you picked is gone, the tones do not play on another output."
+      ]
+    },
+    {
+      "model": "DTMFI",
+      "name": "International Call Progress Tones",
+      "purpose": "The DTMFI plays the telephone tones of nine countries. Use it when a program or a test needs the right ringing or busy tone for a place outside North America.",
+      "works": "Each country has four tones: DIAL, RING, BUSY and CONG (congestion, when the network is full). Each tone has the frequencies and the rhythm of that country. A tone stays on until you push its key again, or until you push another key. The tones are made in this page. They use LEVEL and OUTPUT of the dial pad on the DTMF module, because this module has no level of its own.",
+      "controls": [
+        {
+          "name": "Country rows",
+          "does": "Show the nine countries: UNITED KINGDOM, FRANCE, GERMANY, ITALY, BRAZIL, JAPAN, CHINA, INDIA and AUSTRALIA.",
+          "match": [
+            ".dtmf-country",
+            "[data-dtmf$=\"-DIAL\"]"
+          ]
+        },
+        {
+          "name": "DIAL",
+          "does": "Plays the tone of a line that is ready to dial.",
+          "match": [
+            "[data-dtmf$=\"-DIAL\"]"
+          ]
+        },
+        {
+          "name": "RING",
+          "does": "Plays what the caller hears while the other telephone rings.",
+          "match": [
+            "[data-dtmf$=\"-RING\"]"
+          ]
+        },
+        {
+          "name": "BUSY",
+          "does": "Plays the tone of a line that is in use.",
+          "match": [
+            "[data-dtmf$=\"-BUSY\"]"
+          ]
+        },
+        {
+          "name": "CONG",
+          "does": "Plays the tone of a network that is full.",
+          "match": [
+            "[data-dtmf$=\"-CONG\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "play the ringing tone of a country",
+          "steps": [
+            "Set LEVEL and OUTPUT on the DTMF module.",
+            "Find the row of the country.",
+            "Push RING.",
+            "Push RING again when the call is answered."
+          ],
+          "result": "The tone plays with the rhythm of that country and stops at the second push."
+        },
+        {
+          "title": "compare the busy tones of two countries",
+          "steps": [
+            "Push BUSY of the first country and listen.",
+            "Push BUSY of the second country.",
+            "Listen for the pitch and the speed."
+          ],
+          "result": "You hear which tone belongs to which country."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "No tone comes.",
+          "cause": "LEVEL or OUTPUT on the DTMF module is wrong.",
+          "remedy": "Set both on the dial pad of the DTMF module."
+        },
+        {
+          "sign": "A tone does not stop.",
+          "cause": "The tones stay on until the next push.",
+          "remedy": "Push the key of that tone again."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "DTMFD",
+      "name": "DTMF Decoder and Tone Detector",
+      "purpose": "The DTMFD listens for telephone tones and tells which ones it hears. Use it to read the number that somebody dials, or to find out which tone is on a line.",
+      "works": "The module comes in two parts. The decoder reads DTMF (Dual-Tone Multi-Frequency) keys and writes them in a row. The tone detector names each telephone tone and shows how long it was. Both listen to the source that you pick on the decoder: an input of this computer or the generator of this view. The work is done in this page, without the Audio Tap. A key counts when it is above −50 dBFS and its two tones differ by 8 dB at most. The module listens only while this view is on the screen.",
+      "controls": [
+        {
+          "name": "SOURCE",
+          "does": "Selects OFF, THIS GENERATOR, COMPUTER INPUT or another input. COMPUTER INPUT is selected each time you open the view.",
+          "match": [
+            "[data-dtmf-source]",
+            ".dm-select"
+          ]
+        },
+        {
+          "name": "Key screen",
+          "does": "Shows the key that sounds now. It shows LISTENING, INPUT GONE or OFF when there is no key.",
+          "match": [
+            ".dtmf-big"
+          ]
+        },
+        {
+          "name": "Digits",
+          "does": "Show the last 48 keys. A comma is a pause.",
+          "match": [
+            "[data-dtmf-digits]"
+          ]
+        },
+        {
+          "name": "CLEAR",
+          "does": "Empties the digits and the lists.",
+          "match": [
+            "[data-dtmf-forget]"
+          ]
+        },
+        {
+          "name": "Tone name",
+          "where": "On the TONE DETECTOR module",
+          "does": "Names the tone that sounds, for example DIAL TONE or BUSY, and shows its length in s."
+        },
+        {
+          "name": "Tone list",
+          "where": "On the TONE DETECTOR module",
+          "does": "Shows the last ten tones with their lengths."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read a number from a telephone line",
+          "steps": [
+            "Connect the line to an input of this computer.",
+            "Pick that input at SOURCE.",
+            "Allow the microphone when the browser asks.",
+            "Push CLEAR.",
+            "Let the person dial.",
+            "Read the digits."
+          ],
+          "result": "The digits show the number in the order of the keys."
+        },
+        {
+          "title": "test the decoder with the generator",
+          "steps": [
+            "Pick THIS GENERATOR at SOURCE.",
+            "Hold a key on the dial pad of the DTMF module.",
+            "Look at the key screen."
+          ],
+          "result": "The key screen shows the key that you hold."
+        },
+        {
+          "title": "find out which tone is on a line",
+          "steps": [
+            "Pick the input at SOURCE.",
+            "Wait until the tone sounds.",
+            "Read its name on the TONE DETECTOR.",
+            "Wait until the tone ends, if it is BUSY or REORDER."
+          ],
+          "result": "The list shows the name and the length of the tone."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows LISTENING, but no key comes.",
+          "cause": "The level is too low, or SOURCE is the wrong input.",
+          "remedy": "Pick the right input and raise its level above −50 dBFS."
+        },
+        {
+          "sign": "The browser gives no sound to the module.",
+          "cause": "The microphone is not allowed for this page.",
+          "remedy": "Allow the microphone in the settings of the browser."
+        },
+        {
+          "sign": "The screen shows INPUT GONE.",
+          "cause": "The input was disconnected.",
+          "remedy": "Connect it again, or pick another input at SOURCE."
+        },
+        {
+          "sign": "Keys are missing after you went to another view.",
+          "cause": "The module listens only while its view is on the screen.",
+          "remedy": "Keep this view open."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "DTMFM",
+      "name": "T9 Message",
+      "purpose": "The DTMFM sends a text message as telephone key tones. T9 here means text on nine keys: a letter is one or more pushes of the key that carries it. Use it to send words over a line that passes sound only.",
+      "works": "You write the text, and the module changes each letter into the pushes of a telephone keypad. The code starts with A and ends with B, so that the receiver knows where the message is. The key # is a space. A 0 stands between two letters of the same key. The tones are DTMF (Dual-Tone Multi-Frequency) and are made in this page. They use LEVEL and OUTPUT of the DTMF module. The T9 Detection module reads the message at the other end.",
+      "controls": [
+        {
+          "name": "Message box",
+          "does": "Holds the text, with 160 characters at most: letters, digits and the signs . , ? ! ' -",
+          "match": [
+            "[data-dtmf-message]"
+          ]
+        },
+        {
+          "name": "Keys screen",
+          "does": "Shows the keys that will be sent.",
+          "match": [
+            "[data-dtmf-encoded]"
+          ]
+        },
+        {
+          "name": "SEND SLOW",
+          "does": "Sends the message at five keys each second. Push it again to stop.",
+          "match": [
+            "[data-dtmf-send=\"slow\"]"
+          ]
+        },
+        {
+          "name": "SEND FAST",
+          "does": "Sends the message with shorter tones.",
+          "match": [
+            "[data-dtmf-send=\"fast\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "send a message to another computer",
+          "steps": [
+            "Set LEVEL and OUTPUT on the DTMF module.",
+            "Open this view on the other computer and pick its input at SOURCE.",
+            "Write the text in the message box.",
+            "Push SEND SLOW.",
+            "Read T9 Detection on the other computer."
+          ],
+          "result": "The other computer shows your text."
+        },
+        {
+          "title": "try a message on this computer",
+          "steps": [
+            "Pick THIS GENERATOR at SOURCE of the decoder.",
+            "Write a short text.",
+            "Push SEND FAST.",
+            "Look at the T9 Detection module."
+          ],
+          "result": "The text comes back on the T9 Detection module."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "Nothing is sent.",
+          "cause": "The message box is empty, or has only signs that the module does not know.",
+          "remedy": "Write letters or digits and look at the keys screen."
+        },
+        {
+          "sign": "The far end reads wrong letters.",
+          "cause": "The line loses some of the short tones.",
+          "remedy": "Use SEND SLOW and raise LEVEL."
+        },
+        {
+          "sign": "A message takes very long.",
+          "cause": "One letter can need several keys.",
+          "remedy": "Write a shorter text, or use SEND FAST."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "model": "DTMFT",
+      "name": "T9 Detection",
+      "purpose": "The DTMFT shows a text message that comes as telephone key tones. Use it at the far end of a line to read what the T9 Message module sends.",
+      "works": "The module takes the keys that the DTMF decoder hears and changes them back into letters. It has no source and no keys of its own: SOURCE and CLEAR are on the decoder beside it. A message starts at the key A and ends at the key B. Keys that come without this start are a normal telephone number, so the module does not show them as text.",
+      "controls": [
+        {
+          "name": "Text screen",
+          "does": "Shows the letters of the message as they come.",
+          "match": [
+            "[data-dtmf-t9]",
+            ".dtmf-text"
+          ]
+        },
+        {
+          "name": "State line",
+          "does": "Shows NO T9 MESSAGE HEARD, T9 ENCODED · RECEIVING, or T9 MESSAGE when the message is complete.",
+          "match": [
+            "[data-dtmf-t9state]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "receive a text message",
+          "steps": [
+            "Pick the input at SOURCE of the DTMF decoder.",
+            "Push CLEAR there.",
+            "Ask the other person to send the message.",
+            "Wait until the state line shows T9 MESSAGE.",
+            "Read the text."
+          ],
+          "result": "The screen shows the whole text."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "Keys come on the decoder, but no text shows here.",
+          "cause": "The start key A was not heard, or the keys are a telephone number.",
+          "remedy": "Ask for the message again, and keep this view open."
+        },
+        {
+          "sign": "The state line stays at RECEIVING.",
+          "cause": "The end key B was not heard.",
+          "remedy": "Push CLEAR on the decoder and ask for the message again."
+        },
+        {
+          "sign": "Some letters are wrong.",
+          "cause": "The line lost a tone.",
+          "remedy": "Ask the sender to use SEND SLOW."
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
