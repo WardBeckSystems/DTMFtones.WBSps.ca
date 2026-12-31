@@ -307,41 +307,7 @@ The module takes the keys that the DTMF decoder hears and changes them back into
 <!-- made:use -->
 Open the XTM at [#dtmf](https://xtm.wbsps.ca/#dtmf).
 
-**DTMF DTMF Tone Generator**
-
-1. PICK the output at OUTPUT.
-2. SET LEVEL.
-3. HOLD a key of the pad. The tone plays.
-4. PUSH BUSY or DIAL TONE to leave it on.
-5. PUSH it again to stop.
-
-**DTMFI International Call Progress Tones**
-
-1. PICK the output at OUTPUT of the dial pad.
-2. PUSH a country's tone.
-3. PUSH it again to stop.
-
-**DTMFD DTMF Decoder and Tone Detector**
-
-1. PICK the source at SOURCE.
-2. PLAY a tone into it.
-3. READ the key on the decoder.
-4. READ the name and length on the detector.
-5. PUSH CLEAR to start again.
-
-**DTMFM T9 Message**
-
-1. TYPE the text in the box.
-2. READ the keys under it.
-3. PUSH SEND SLOW or SEND FAST.
-4. PUSH it again to stop.
-
-**DTMFT T9 Detection**
-
-1. PICK the source on the DECODER.
-2. SEND a message into it.
-3. READ the text here.
-4. PUSH CLEAR on the DECODER to start again.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Ins and outs
