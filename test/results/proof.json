@@ -6,23 +6,24 @@
    "unit": "tests",
    "status": "skipped",
    "why": "no test/module-test.json: this module is not tested",
-   "date": "2026-12-27T02:44:16Z",
-   "fingerprint": "01292e7f68237e3afdb8ade07c794ec20ef8ac30ce0d5d66a596748853ef0230",
-   "shellCommit": "41e9a89719c64a253f50f5d66430210eb3c17537",
-   "moduleCommit": "0946a7e0aa260334425680d4db2c69f0c9640bc3",
+   "date": "2026-12-31T23:45:41Z",
+   "fingerprint": "70ec0a37e34cda424cf5aadb4c017e5af8f2d4416f66c46178d6ce8aa2ee6dd0",
+   "shellCommit": "882f8b48904169ebe51fdf0a8711e92c3fc41209",
+   "moduleCommit": "4a785055cdb3493612a16f4893f6f9613c4eaf8e",
    "tools": {
     "node": "24.11",
     "chrome": "159",
     "vite": "8.3.8"
    },
-   "dependencies": "aba60727d180"
+   "dependencies": "d3bfa7f6e362"
   }
  },
  "sets": {
-  "aba60727d180": [
+  "d3bfa7f6e362": [
    "SUB MODULE - DTMFtones.WBSps.ca/LICENSE",
    "SUB MODULE - DTMFtones.WBSps.ca/NOTICE",
    "SUB MODULE - DTMFtones.WBSps.ca/README.md",
+   "SUB MODULE - DTMFtones.WBSps.ca/manual.json",
    "SUB MODULE - DTMFtones.WBSps.ca/midi/README.md",
    "SUB MODULE - DTMFtones.WBSps.ca/midi/profile.json",
    "SUB MODULE - DTMFtones.WBSps.ca/module-interface.json",
